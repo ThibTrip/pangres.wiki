@@ -4,6 +4,7 @@ Replaces '%', '(' and ')' (characters that won't play nicely or even
 at all with psycopg2) in column and index names in a deep copy of df.
 This is a workaround for the unresolved issue
 described here: https://github.com/psycopg/psycopg2/issues/167
+
 **IMPORTANT**:
 You will need to apply the same changes in the database as
 well if the SQL table already exists for a given DataFrame.
