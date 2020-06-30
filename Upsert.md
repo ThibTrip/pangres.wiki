@@ -1,7 +1,10 @@
 **<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=True, add_new_columns=True, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None)_**
 
+
 Insert updates/ignores a pandas DataFrame into a SQL table (or
 creates a SQL table from the DataFrame if it does not exist).
+
+
 This index of the DataFrame must be the primary key of the
 SQL table and meet the following conditions:
 1. The index must be unique.
@@ -13,24 +16,12 @@ rows with null in indices will be skipped and warnings will be raised.
 
 Please head over to https://github.com/ThibTrip/pangres/#Gotchas-and-caveats
 or read pangres/README.md.
-#### Notes
-It is recommanded to use this function with big batches of data
-as there is quite the overhead. Setting the arguments create_schema,
-add_new_columns and adapt_dtype_of_empty_db_columns to False should
-drastically reduce the overhead if you do not need such features.
+
 #### Parameters
-
-* engine : <b><i>sqlalchemy.engine.base.Engine</i></b> 
-	See https://docs.sqlalchemy.org/en/latest/core/engines.html
-
-* df : <b><i>pd.DataFrame</i></b> 
-	See https://pandas.pydata.org/pandas-docs/stable/getting_started/10min.html
-
-* table_name : <b><i>str</i></b> 
-	Name of the SQL table
-
-* if_row_exists : <b><i>{'ignore', 'update'}</i></b> 
-	Behavior if a row exists in the SQL table.
+* engine : <b><i>sqlalchemy.engine.base.Engine</i></b>  See https://docs.sqlalchemy.org/en/latest/core/engines.html
+* df : <b><i>pd.DataFrame</i></b>  See https://pandas.pydata.org/pandas-docs/stable/getting_started/10min.html
+* table_name : <b><i>str</i></b>  Name of the SQL table
+* if_row_exists : <b><i>{'ignore', 'update'}</i></b>  Behavior if a row exists in the SQL table.
 	Irrelevant if the SQL table does not exist already.
 	For both 'ignore' and 'update' rows with new primary
 	key values are inserted.
@@ -40,22 +31,14 @@ drastically reduce the overhead if you do not need such features.
 	* 'update': rows for which primary keys exist in the SQL
 	table are updated (with the columns available in the pandas
 	DataFrame)
-
-* schema : <b><i>str or None, default None</i></b> 
-	Name of the SQL schema that contains or will contain the table
+* schema : <b><i>str or None, default None</i></b>  Name of the SQL schema that contains or will contain the table
 	For postgres if it is None it will default to "public".
 	For MySQL and SQlite the schema should be None since
 	those SQL flavors do not have this system.
-
-* create_schema : <b><i>bool, default True</i></b> 
-	If True the schema is created if it does not exist
-
-* add_new_columns : <b><i>bool, default True</i></b> 
-	If True adds columns present in the DataFrame that
+* create_schema : <b><i>bool, default True</i></b>  If True the schema is created if it does not exist
+* add_new_columns : <b><i>bool, default True</i></b>  If True adds columns present in the DataFrame that
 	are not in the SQL table.
-
-* adapt_dtype_of_empty_db_columns : <b><i>bool, default False</i></b> 
-	If True looks for columns that have no data in the
+* adapt_dtype_of_empty_db_columns : <b><i>bool, default False</i></b>  If True looks for columns that have no data in the
 	SQL table but have data in the DataFrame;
 	if those columns have datatypes that do not match
 	(e.g. "TEXT" in the SQL table and "int64" in the DataFrame)
@@ -63,20 +46,20 @@ drastically reduce the overhead if you do not need such features.
 	Data type conversion must be supported by the SQL flavor!
 	E.g. for Postgres converting from BOOLEAN to TIMESTAMP
 	will not work even if the column is empty.
-
-* chunksize : <b><i>int</i></b> 
-	Number of rows to insert at once.
+* chunksize : <b><i>int</i></b>  Number of rows to insert at once.
 	Please note that for SQlite a maximum of 999 parameters
 	per queries means that the chunksize will be automatically
 	reduced to math.floor(999/nb_columns) where nb_columns is
 	the number of columns + index levels in the DataFrame.
-
-* dtype : <b><i>None or dict {str:SQL_TYPE}, default None</i></b> 
-	Similar to pd.to_sql dtype argument.
+* dtype : <b><i>None or dict {str:SQL_TYPE}, default None</i></b>  Similar to pd.to_sql dtype argument.
 	This is especially useful for MySQL where the length of
 	primary keys with text has to be provided (see Examples)
 
-
+#### Notes
+It is recommanded to use this function with big batches of data
+as there is quite the overhead. Setting the arguments create_schema,
+add_new_columns and adapt_dtype_of_empty_db_columns to False should
+drastically reduce the overhead if you do not need such features.
 
 #### Examples
 #### 1. Workflow example
@@ -99,13 +82,13 @@ dtype = {'full_name':VARCHAR(50)}
 # for our example full_name is the index
 # and will thus be used as primary key
 df = DocsExampleTable.df
-df
+print(df.to_markdown()) # to_markdown exists since pandas v1
 ```
-| full_name     | likes_sport   | updated             |   size_in_meters |
-|:--------------|:--------------|:--------------------|-----------------:|
-| John Rambo    | True          | 2020-02-01 00:00:00 |             1.77 |
-| The Rock      | True          | 2020-04-01 00:00:00 |             1.96 |
-| John Travolta | False         | NaT                 |              NaN |
+| full_name     | likes_sport   | updated                   |   size_in_meters |
+|:--------------|:--------------|:--------------------------|-----------------:|
+| John Rambo    | True          | 2020-02-01 00:00:00+00:00 |             1.77 |
+| The Rock      | True          | 2020-04-01 00:00:00+00:00 |             1.96 |
+| John Travolta | False         | NaT                       |           nan    |
 
 ```python
 # create SQL table
@@ -121,7 +104,7 @@ upsert(engine=engine,
 ##### 1.2. Updating the SQL table we created with if_row_exists='update'
 ```python
 new_df = DocsExampleTable.new_df
-new_df
+print(new_df.to_markdown())
 ```
 | full_name             | likes_sport   | updated                   |   size_in_meters |
 |:----------------------|:--------------|:--------------------------|-----------------:|
@@ -138,8 +121,8 @@ upsert(engine=engine,
 
 # Now we read from the database to check what we got and as you can see
 # John Travolta was updated and Arnold Schwarzenegger was added!
-(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
- .astype({'likes_sport':bool}))
+print(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
+ .astype({'likes_sport':bool}).to_markdown())
 ```
 | full_name             | likes_sport   | updated                    |   size_in_meters |
 |:----------------------|:--------------|:---------------------------|-----------------:|
@@ -151,11 +134,11 @@ upsert(engine=engine,
 ##### 1.3. Updating the SQL table with if_row_exists='ignore'
 ```python
 new_df2 = DocsExampleTable.new_df2
-new_df2
+print(new_df2.to_markdown())
 ```
 | full_name     | likes_sport   | updated   |   size_in_meters |
 |:--------------|:--------------|:----------|-----------------:|
-| John Travolta | False         | NaT       |             2.5  |
+| John Travolta | True          | NaT       |             2.5  |
 | John Cena     | True          | NaT       |             1.84 |
 
 ```python
@@ -166,8 +149,8 @@ upsert(engine=engine,
        dtype=dtype)
 # Now we read from the database to check what we got and as you can see
 # John Travolta was NOT updated and John Cena was added!
-(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
- .astype({'likes_sport':bool}))
+print(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
+ .astype({'likes_sport':bool}).to_markdown())
 ```
 | full_name             | likes_sport   | updated                    |   size_in_meters |
 |:----------------------|:--------------|:---------------------------|-----------------:|
