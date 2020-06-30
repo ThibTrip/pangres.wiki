@@ -8,4 +8,4 @@ Welcome to the pangres wiki!
 
 # Notes
 
-The documentation was automatically generated from docstrings via a library called npdoc_to_md which I shall release shortly (it is private for now as it needs some fine tuning).
+Parts of the documentation were automatically generated using the docstrings of pangres' functions/classes/methods via my library [npdoc_to_md](https://github.com/ThibTrip/npdoc_to_md).
