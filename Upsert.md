@@ -1,12 +1,13 @@
-**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=True, add_new_columns=True, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None)_**
+**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None)_**
 
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
 creates a SQL table from the DataFrame if it does not exist).
 
 
-This index of the DataFrame must be the primary key of the
-SQL table and meet the following conditions:
+This index of the DataFrame must be the primary key or a unique key
+(can be a unique constraint with multiple columns too) of the SQL
+table and meet the following conditions:
 1. The index must be unique.
 2. All levels of the index have to be named.
 3. The index cannot contain any null value except for MySQL where
@@ -23,20 +24,20 @@ or read pangres/README.md.
 * table_name : <b><i>str</i></b>  Name of the SQL table
 * if_row_exists : <b><i>{'ignore', 'update'}</i></b>  Behavior if a row exists in the SQL table.
 	Irrelevant if the SQL table does not exist already.
-	For both 'ignore' and 'update' rows with new primary
+	For both 'ignore' and 'update' rows with new primary/unique
 	key values are inserted.
 	
-	* 'ignore': rows for which primary keys exist in the SQL
+	* 'ignore': rows for which primary/unique keys exist in the SQL
 	table are skipped
-	* 'update': rows for which primary keys exist in the SQL
+	* 'update': rows for which primary/unique keys exist in the SQL
 	table are updated (with the columns available in the pandas
 	DataFrame)
 * schema : <b><i>str or None, default None</i></b>  Name of the SQL schema that contains or will contain the table
 	For postgres if it is None it will default to "public".
 	For MySQL and SQlite the schema should be None since
 	those SQL flavors do not have this system.
-* create_schema : <b><i>bool, default True</i></b>  If True the schema is created if it does not exist
-* add_new_columns : <b><i>bool, default True</i></b>  If True adds columns present in the DataFrame that
+* create_schema : <b><i>bool, default False</i></b>  If True the schema is created if it does not exist
+* add_new_columns : <b><i>bool, default False</i></b>  If True adds columns present in the DataFrame that
 	are not in the SQL table.
 * adapt_dtype_of_empty_db_columns : <b><i>bool, default False</i></b>  If True looks for columns that have no data in the
 	SQL table but have data in the DataFrame;
