@@ -1,4 +1,4 @@
-**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None)_**
+**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None, yield_chunks=False)_**
 
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
@@ -55,6 +55,9 @@ or read pangres/README.md.
 * dtype : <b><i>None or dict {str:SQL_TYPE}, default None</i></b>  Similar to pd.to_sql dtype argument.
 	This is especially useful for MySQL where the length of
 	primary keys with text has to be provided (see Examples)
+* yield_chunks : <b><i>bool, default False</i></b>  If True gives back an sqlalchemy object
+	(sqlalchemy.engine.cursor.LegacyCursorResult)
+	at each chunk with which you can for instance count rows.
 
 #### Notes
 It is recommanded to use this function with big batches of data
@@ -160,3 +163,36 @@ print(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
 | John Travolta         | True          | 2020-04-04 00:00:00.000000 |             1.88 |
 | Arnold Schwarzenegger | True          |                            |             1.88 |
 | John Cena             | True          |                            |             1.84 |
+
+#### 2. Example for getting information on upserted chunks (parameter `yield_chunks` == True)
+```python
+import pandas as pd
+from pangres import upsert, DocsExampleTable
+from sqlalchemy import create_engine, VARCHAR
+
+# config
+engine = create_engine("sqlite:///:memory:")
+chunksize = 2
+
+# get a DataFrame from somwhere
+df = DocsExampleTable.df
+print(df.to_markdown())
+```
+| full_name     | likes_sport   | updated                   |   size_in_meters |
+|:--------------|:--------------|:--------------------------|-----------------:|
+| John Rambo    | True          | 2020-02-01 00:00:00+00:00 |             1.77 |
+| The Rock      | True          | 2020-04-01 00:00:00+00:00 |             1.96 |
+| John Travolta | False         | NaT                       |           nan    |
+
+```python
+
+# upsert in chunks of size `chunksize` and get
+# back the number of rows updated for each chunk
+iterator = upsert(engine=engine, df=df, table_name='test_row_count',
+                  chunksize=chunksize, if_row_exists='update',
+                  yield_chunks=True)
+for result in iterator:
+    print(f'{result.rowcount} row(s) updated')
+```
+2 row(s) updated
+1 row(s) updated
