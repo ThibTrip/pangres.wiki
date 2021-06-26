@@ -20,7 +20,7 @@ or read pangres/README.md.
 
 #### Parameters
 * engine : <b><i>sqlalchemy.engine.base.Engine</i></b>  See https://docs.sqlalchemy.org/en/latest/core/engines.html
-* df : <b><i>pd.DataFrame</i></b>  See https://pandas.pydata.org/pandas-docs/stable/getting_started/10min.html
+* df : <b><i>pd.DataFrame</i></b>  See https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
 * table_name : <b><i>str</i></b>  Name of the SQL table
 * if_row_exists : <b><i>{'ignore', 'update'}</i></b>  Behavior if a row exists in the SQL table.
 	Irrelevant if the SQL table does not exist already.
