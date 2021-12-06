@@ -1,4 +1,4 @@
-**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None, yield_chunks=False)_**
+**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, create_table=True, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None, yield_chunks=False)_**
 
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
@@ -37,6 +37,7 @@ or read pangres/README.md.
 	For MySQL and SQlite the schema should be None since
 	those SQL flavors do not have this system.
 * create_schema : <b><i>bool, default False</i></b>  If True the schema is created if it does not exist
+* create_table : <b><i>bool, default True</i></b>  If True the table is created if it does not exist
 * add_new_columns : <b><i>bool, default False</i></b>  If True adds columns present in the DataFrame that
 	are not in the SQL table.
 * adapt_dtype_of_empty_db_columns : <b><i>bool, default False</i></b>  If True looks for columns that have no data in the
@@ -59,6 +60,18 @@ or read pangres/README.md.
 	(sqlalchemy.engine.cursor.LegacyCursorResult)
 	at each chunk with which you can for instance count rows.
 
+#### Raises
+<b><i>pangres.exceptions.HasNoSchemaSystemException</i></b>  When `create_schema` is True but the SQL flavor of given
+	engine has no schema system (AFAIK only PostgreSQL has a
+	schema system)
+<b><i>pangres.exceptions.BadColumnNamesException</i></b>  When column names are incompatible with the SQL driver
+	(e.g. psycopg2 does not accept "(" in a column name)
+<b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When some of the index levels of the df are not named
+<b><i>pangres.exceptions.DuplicateValuesInIndexException</i></b>  When any entry in the df's index is duplicated
+<b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When any name across the df's index/columns appears more than once
+<b><i>pangres.exceptions.MissingIndexLevelInSqlException</i></b>  When `add_new_columns` is True but one of the columns missing
+	in the SQL table is actually part of the df's index
+
 #### Notes
 It is recommanded to use this function with big batches of data
 as there is quite the overhead. Setting the arguments create_schema,
@@ -72,7 +85,7 @@ drastically reduce the overhead if you do not need such features.
 ```python
 import pandas as pd
 from pangres import upsert, DocsExampleTable
-from sqlalchemy import create_engine, VARCHAR
+from sqlalchemy import create_engine, text, VARCHAR
 
 # create a SQLalchemy engine
 engine = create_engine("sqlite:///:memory:")
@@ -117,16 +130,22 @@ print(new_df.to_markdown())
 
 ```python
 # insert update using our new data
+# we know the table already exists so we can pass `create_table=False`
+# to skip the table existence check and gain a little time
+# note that if the table did not exist we would get an error!
 upsert(engine=engine,
        df=new_df,
        table_name='example',
        if_row_exists='update',
-       dtype=dtype)
+       dtype=dtype,
+       create_table=False)
 
 # Now we read from the database to check what we got and as you can see
 # John Travolta was updated and Arnold Schwarzenegger was added!
-print(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
- .astype({'likes_sport':bool}).to_markdown())
+with engine.connect() as connection:
+    query = text('SELECT * FROM example')
+    print(pd.read_sql(query, con=connection, index_col='full_name')
+          .astype({'likes_sport':bool}).to_markdown())
 ```
 | full_name             | likes_sport   | updated                    |   size_in_meters |
 |:----------------------|:--------------|:---------------------------|-----------------:|
@@ -150,11 +169,16 @@ upsert(engine=engine,
        df=new_df2,
        table_name='example',
        if_row_exists='ignore',
-       dtype=dtype)
+       dtype=dtype,
+       create_table=False)
+
+
 # Now we read from the database to check what we got and as you can see
 # John Travolta was NOT updated and John Cena was added!
-print(pd.read_sql('SELECT * FROM example', con=engine, index_col='full_name')
- .astype({'likes_sport':bool}).to_markdown())
+with engine.connect() as connection:
+    query = text('SELECT * FROM example')
+    print(pd.read_sql(query, con=connection, index_col='full_name')
+          .astype({'likes_sport':bool}).to_markdown())
 ```
 | full_name             | likes_sport   | updated                    |   size_in_meters |
 |:----------------------|:--------------|:---------------------------|-----------------:|

@@ -21,9 +21,18 @@ Otherwise you will for instance end up with a column
 #### Returns
 * new_df : <b><i>pd.DataFrame</i></b> 
 
+#### Raises
+<b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When you pass a df where not all index levels are named
+<b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When you pass a df with duplicated labels accross index/columns
+	or when after cleaning we end up with duplicated labels
+	e.g. "test(" and "test)" would by default both be renamed to "test"
+<b><i>TypeError</i></b>  When `replacements` is not of the expected type or has wrong keys
+	or has non string values
+
 #### Examples
 * fix bad col/index names with default replacements (empty string for '(', ')' and '%')
 ```python
+from pangres import fix_psycopg2_bad_cols
 import pandas as pd
 df = pd.DataFrame({'test()':[0],
                    'foo()%':[0]}).set_index('test()')
