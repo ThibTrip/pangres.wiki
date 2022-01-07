@@ -1,4 +1,4 @@
-**<span style="color:purple">pangres.fix&#95;psycopg2&#95;bad&#95;cols</span>_(df: pandas.core.frame.DataFrame, replacements={'%': '', '(': '', ')': ''}) -> pandas.core.frame.DataFrame_**
+**<span style="color:purple">pangres.fix&#95;psycopg2&#95;bad&#95;cols</span>_(df: pandas.core.frame.DataFrame, replacements: dict = {'%': '', '(': '', ')': ''}) -> pandas.core.frame.DataFrame_**
 
 
 Replaces '%', '(' and ')' (characters that won't play nicely or even

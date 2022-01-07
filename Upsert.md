@@ -1,4 +1,4 @@
-**<span style="color:purple">pangres.upsert</span>_(engine, df, table_name, if_row_exists, schema=None, create_schema=False, create_table=True, add_new_columns=False, adapt_dtype_of_empty_db_columns=False, chunksize=10000, dtype=None, yield_chunks=False)_**
+**<span style="color:purple">pangres.upsert</span>_(engine: sqlalchemy.engine.base.Engine, df: pandas.core.frame.DataFrame, table_name: str, if_row_exists: str, schema: Union[str, NoneType] = None, create_schema: bool = False, create_table: bool = True, add_new_columns: bool = False, adapt_dtype_of_empty_db_columns: bool = False, chunksize: int = 10000, dtype: Union[dict, NoneType] = None, yield_chunks: bool = False)_**
 
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
@@ -88,7 +88,7 @@ from pangres import upsert, DocsExampleTable
 from sqlalchemy import create_engine, text, VARCHAR
 
 # create a SQLalchemy engine
-engine = create_engine("sqlite:///:memory:")
+engine = create_engine("sqlite://")
 
 # this is necessary if you want to test with MySQL
 # instead of SQlite or Postgres because MySQL needs
@@ -195,7 +195,7 @@ from pangres import upsert, DocsExampleTable
 from sqlalchemy import create_engine, VARCHAR
 
 # config
-engine = create_engine("sqlite:///:memory:")
+engine = create_engine("sqlite://")
 chunksize = 2
 
 # get a DataFrame from somwhere
