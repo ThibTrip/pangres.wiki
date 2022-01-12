@@ -250,10 +250,6 @@ print(df.to_markdown())
 iterator = upsert(con=engine, df=df, table_name='test_row_count',
                   chunksize=chunksize, if_row_exists='update',
                   yield_chunks=True)
-```
-
-{{txt}}  # placeholder for markdown conversion in the Wiki
-```python
 for result in iterator:
     print(f'{result.rowcount} row(s) updated')
 ```
