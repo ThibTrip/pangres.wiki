@@ -1,4 +1,4 @@
-**<span style="color:purple">pangres.upsert</span>_(engine: sqlalchemy.engine.base.Engine, df: pandas.core.frame.DataFrame, table_name: str, if_row_exists: str, schema: Union[str, NoneType] = None, create_schema: bool = False, create_table: bool = True, add_new_columns: bool = False, adapt_dtype_of_empty_db_columns: bool = False, chunksize: int = 10000, dtype: Union[dict, NoneType] = None, yield_chunks: bool = False)_**
+**<span style="color:purple">pangres.upsert</span>_(con: sqlalchemy.engine.interfaces.Connectable, df: pandas.core.frame.DataFrame, table_name: str, if_row_exists: str, schema: Optional[str] = None, create_schema: bool = False, create_table: bool = True, add_new_columns: bool = False, adapt_dtype_of_empty_db_columns: bool = False, chunksize: Optional[int] = None, dtype: Optional[dict] = None, yield_chunks: bool = False)_**
 
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
@@ -18,8 +18,30 @@ rows with null in indices will be skipped and warnings will be raised.
 Please head over to https://github.com/ThibTrip/pangres/#Gotchas-and-caveats
 or read pangres/README.md.
 
+**IMPORTANT NOTES ON CONNECTIONS AND TRANSACTIONS**:
+
+* If an Engine object (sqlalchemy.engine.base.Engine) is given for the parameter `con`:
+
+We will create a connection and a transaction and handle everything (commit|rollback
+and closing both the connection and transaction).
+
+* If a connection object (sqlalchemy.engine.base.Connection) is given for the parameter `con`:
+
+We will not close the connection (so that you may reuse it later). You will have to close
+it yourself!
+
+We will also not create or handle transactions. This is for allowing users to make commit-as-you-go
+workflows.
+
+Note that on **sqlalchemy >= 2.0** (or in 1.4 when passing `future=True` when creating an engine) sqlalchemy
+will implicitely create a transaction requiring you to **commit** pangres' operations when using
+a Connection (see Examples)!
+
+For examples using transactions and commit-as-you-go strategies, see this notebook:
+https://github.com/ThibTrip/pangres/blob/master/demos/transaction_control.ipynb
+
 #### Parameters
-* engine : <b><i>sqlalchemy.engine.base.Engine</i></b>  See https://docs.sqlalchemy.org/en/latest/core/engines.html
+* con : <b><i>sqlalchemy.engine.base.Engine or sqlalchemy.engine.base.Connection</i></b>  See https://docs.sqlalchemy.org/en/latest/core/engines.html
 * df : <b><i>pd.DataFrame</i></b>  See https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
 * table_name : <b><i>str</i></b>  Name of the SQL table
 * if_row_exists : <b><i>{'ignore', 'update'}</i></b>  Behavior if a row exists in the SQL table.
@@ -48,11 +70,8 @@ or read pangres/README.md.
 	Data type conversion must be supported by the SQL flavor!
 	E.g. for Postgres converting from BOOLEAN to TIMESTAMP
 	will not work even if the column is empty.
-* chunksize : <b><i>int</i></b>  Number of rows to insert at once.
-	Please note that for SQlite a maximum of 999 parameters
-	per queries means that the chunksize will be automatically
-	reduced to math.floor(999/nb_columns) where nb_columns is
-	the number of columns + index levels in the DataFrame.
+* chunksize : <b><i>int or None, default None</i></b>  Specify the number of rows in each batch to be written at a time.
+	By default, all rows will be written at once.
 * dtype : <b><i>None or dict {str:SQL_TYPE}, default None</i></b>  Similar to pd.to_sql dtype argument.
 	This is especially useful for MySQL where the length of
 	primary keys with text has to be provided (see Examples)
@@ -64,13 +83,19 @@ or read pangres/README.md.
 <b><i>pangres.exceptions.HasNoSchemaSystemException</i></b>  When `create_schema` is True but the SQL flavor of given
 	engine has no schema system (AFAIK only PostgreSQL has a
 	schema system)
+
 <b><i>pangres.exceptions.BadColumnNamesException</i></b>  When column names are incompatible with the SQL driver
 	(e.g. psycopg2 does not accept "(" in a column name)
+
 <b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When some of the index levels of the df are not named
+
 <b><i>pangres.exceptions.DuplicateValuesInIndexException</i></b>  When any entry in the df's index is duplicated
+
 <b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When any name across the df's index/columns appears more than once
+
 <b><i>pangres.exceptions.MissingIndexLevelInSqlException</i></b>  When `add_new_columns` is True but one of the columns missing
 	in the SQL table is actually part of the df's index
+
 
 #### Notes
 It is recommanded to use this function with big batches of data
@@ -111,11 +136,21 @@ print(df.to_markdown()) # to_markdown exists since pandas v1
 # create SQL table
 # it does not matter if if_row_exists is set
 # to "update" or "ignore" for table creation
-upsert(engine=engine,
+upsert(con=engine,
        df=df,
        table_name='example',
        if_row_exists='update',
        dtype=dtype)
+```
+
+```python
+# alternative for the statement above using a connection
+# instead of an engine (the same logic can be applied for
+# all usages of the `upsert` function below)
+with engine.connect() as con:
+    upsert(con=con, df=df, table_name='example',
+           if_row_exists='update', dtype=dtype)
+    # con.commit() # IMPORTANT! uncomment if using sqlalchemy >= 2.0
 ```
 
 ##### 1.2. Updating the SQL table we created with if_row_exists='update'
@@ -133,7 +168,7 @@ print(new_df.to_markdown())
 # we know the table already exists so we can pass `create_table=False`
 # to skip the table existence check and gain a little time
 # note that if the table did not exist we would get an error!
-upsert(engine=engine,
+upsert(con=engine,
        df=new_df,
        table_name='example',
        if_row_exists='update',
@@ -165,7 +200,7 @@ print(new_df2.to_markdown())
 | John Cena     | True          | NaT       |             1.84 |
 
 ```python
-upsert(engine=engine,
+upsert(con=engine,
        df=new_df2,
        table_name='example',
        if_row_exists='ignore',
@@ -212,9 +247,13 @@ print(df.to_markdown())
 
 # upsert in chunks of size `chunksize` and get
 # back the number of rows updated for each chunk
-iterator = upsert(engine=engine, df=df, table_name='test_row_count',
+iterator = upsert(con=engine, df=df, table_name='test_row_count',
                   chunksize=chunksize, if_row_exists='update',
                   yield_chunks=True)
+```
+
+{{txt}}  # placeholder for markdown conversion in the Wiki
+```python
 for result in iterator:
     print(f'{result.rowcount} row(s) updated')
 ```

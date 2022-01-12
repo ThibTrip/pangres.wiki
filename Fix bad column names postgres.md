@@ -23,11 +23,14 @@ Otherwise you will for instance end up with a column
 
 #### Raises
 <b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When you pass a df where not all index levels are named
+
 <b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When you pass a df with duplicated labels accross index/columns
 	or when after cleaning we end up with duplicated labels
 	e.g. "test(" and "test)" would by default both be renamed to "test"
+
 <b><i>TypeError</i></b>  When `replacements` is not of the expected type or has wrong keys
 	or has non string values
+
 
 #### Examples
 * fix bad col/index names with default replacements (empty string for '(', ')' and '%')
