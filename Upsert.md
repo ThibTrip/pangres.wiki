@@ -83,19 +83,13 @@ https://github.com/ThibTrip/pangres/blob/master/demos/transaction_control.ipynb
 <b><i>pangres.exceptions.HasNoSchemaSystemException</i></b>  When `create_schema` is True but the SQL flavor of given
 	engine has no schema system (AFAIK only PostgreSQL has a
 	schema system)
-
 <b><i>pangres.exceptions.BadColumnNamesException</i></b>  When column names are incompatible with the SQL driver
 	(e.g. psycopg2 does not accept "(" in a column name)
-
 <b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When some of the index levels of the df are not named
-
 <b><i>pangres.exceptions.DuplicateValuesInIndexException</i></b>  When any entry in the df's index is duplicated
-
 <b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When any name across the df's index/columns appears more than once
-
 <b><i>pangres.exceptions.MissingIndexLevelInSqlException</i></b>  When `add_new_columns` is True but one of the columns missing
 	in the SQL table is actually part of the df's index
-
 
 #### Notes
 It is recommanded to use this function with big batches of data

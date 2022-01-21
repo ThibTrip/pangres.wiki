@@ -17,6 +17,7 @@ Otherwise the same `chunksize` that you gave as input is returned.
 
 This function currently takes into account max parameters limitations for the following cases:
 * sqlite (32766 max for version >= 3.22.0 otherwise 999)
+* asyncpg (32767 max)
 
 If you know about more parameter limitations relevant for this library (PostgreSQL, MySQL, SQlite
 or other databases I have not tested with this library that you managed to have working),
@@ -34,7 +35,6 @@ please contact me.
 	In such a case even inserting row by row would not be possible because we would already
 	have too many variables.
 	For more information you can for instance google "SQLITE_MAX_VARIABLE_NUMBER".
-
 
 #### Examples
 ```python
