@@ -1,9 +1,7 @@
-**<span style="color:purple">pangres.upsert</span>_(con: sqlalchemy.engine.interfaces.Connectable, df: pandas.core.frame.DataFrame, table_name: str, if_row_exists: str, schema: Optional[str] = None, create_schema: bool = False, create_table: bool = True, add_new_columns: bool = False, adapt_dtype_of_empty_db_columns: bool = False, chunksize: Optional[int] = None, dtype: Optional[dict] = None, yield_chunks: bool = False)_**
-
+## <span style="color:purple">pangres.upsert</span>_(con: sqlalchemy.engine.interfaces.Connectable, df: pandas.core.frame.DataFrame, table\_name: str, if\_row\_exists: str, schema: Optional[str] = None, create\_schema: bool = False, create\_table: bool = True, add\_new\_columns: bool = False, adapt\_dtype\_of\_empty\_db\_columns: bool = False, chunksize: Optional[int] = None, dtype: Optional[dict] = None, yield\_chunks: bool = False)_
 
 Insert updates/ignores a pandas DataFrame into a SQL table (or
 creates a SQL table from the DataFrame if it does not exist).
-
 
 This index of the DataFrame must be the primary key or a unique key
 (can be a unique constraint with multiple columns too) of the SQL
@@ -40,64 +38,120 @@ a Connection (see Examples)!
 For examples using transactions and commit-as-you-go strategies, see this notebook:
 https://github.com/ThibTrip/pangres/blob/master/demos/transaction_control.ipynb
 
-#### Parameters
-* con : <b><i>sqlalchemy.engine.base.Engine or sqlalchemy.engine.base.Connection</i></b>  See https://docs.sqlalchemy.org/en/latest/core/engines.html
-* df : <b><i>pd.DataFrame</i></b>  See https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
-* table_name : <b><i>str</i></b>  Name of the SQL table
-* if_row_exists : <b><i>{'ignore', 'update'}</i></b>  Behavior if a row exists in the SQL table.
-	Irrelevant if the SQL table does not exist already.
-	For both 'ignore' and 'update' rows with new primary/unique
-	key values are inserted.
-	
-	* 'ignore': rows for which primary/unique keys exist in the SQL
-	table are skipped
-	* 'update': rows for which primary/unique keys exist in the SQL
-	table are updated (with the columns available in the pandas
-	DataFrame)
-* schema : <b><i>str or None, default None</i></b>  Name of the SQL schema that contains or will contain the table
-	For postgres if it is None it will default to "public".
-	For MySQL and SQlite the schema should be None since
-	those SQL flavors do not have this system.
-* create_schema : <b><i>bool, default False</i></b>  If True the schema is created if it does not exist
-* create_table : <b><i>bool, default True</i></b>  If True the table is created if it does not exist
-* add_new_columns : <b><i>bool, default False</i></b>  If True adds columns present in the DataFrame that
-	are not in the SQL table.
-* adapt_dtype_of_empty_db_columns : <b><i>bool, default False</i></b>  If True looks for columns that have no data in the
-	SQL table but have data in the DataFrame;
-	if those columns have datatypes that do not match
-	(e.g. "TEXT" in the SQL table and "int64" in the DataFrame)
-	then they are altered in the SQL table.
-	Data type conversion must be supported by the SQL flavor!
-	E.g. for Postgres converting from BOOLEAN to TIMESTAMP
-	will not work even if the column is empty.
-* chunksize : <b><i>int or None, default None</i></b>  Specify the number of rows in each batch to be written at a time.
-	By default, all rows will be written at once.
-* dtype : <b><i>None or dict {str:SQL_TYPE}, default None</i></b>  Similar to pd.to_sql dtype argument.
-	This is especially useful for MySQL where the length of
-	primary keys with text has to be provided (see Examples)
-* yield_chunks : <b><i>bool, default False</i></b>  If True gives back an sqlalchemy object
-	(sqlalchemy.engine.cursor.LegacyCursorResult)
-	at each chunk with which you can for instance count rows.
+### Parameters
 
-#### Raises
-<b><i>pangres.exceptions.HasNoSchemaSystemException</i></b>  When `create_schema` is True but the SQL flavor of given
-	engine has no schema system (AFAIK only PostgreSQL has a
-	schema system)
-<b><i>pangres.exceptions.BadColumnNamesException</i></b>  When column names are incompatible with the SQL driver
-	(e.g. psycopg2 does not accept "(" in a column name)
-<b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When some of the index levels of the df are not named
-<b><i>pangres.exceptions.DuplicateValuesInIndexException</i></b>  When any entry in the df's index is duplicated
-<b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When any name across the df's index/columns appears more than once
-<b><i>pangres.exceptions.MissingIndexLevelInSqlException</i></b>  When `add_new_columns` is True but one of the columns missing
-	in the SQL table is actually part of the df's index
+* **con** : **_sqlalchemy.engine.base.Engine or sqlalchemy.engine.base.Connection_**
 
-#### Notes
+  See https://docs.sqlalchemy.org/en/latest/core/engines.html
+
+* **df** : **_pd.DataFrame_**
+
+  See https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html
+
+* **table\_name** : **_str_**
+
+  Name of the SQL table
+
+* **if\_row\_exists** : **_{'ignore', 'update'}_**
+
+  Behavior if a row exists in the SQL table.
+  Irrelevant if the SQL table does not exist already.
+  For both 'ignore' and 'update' rows with new primary/unique
+  key values are inserted.
+
+  * 'ignore': rows for which primary/unique keys exist in the SQL
+  table are skipped
+  * 'update': rows for which primary/unique keys exist in the SQL
+  table are updated (with the columns available in the pandas
+  DataFrame)
+
+* **schema** : **_str or None, default None_**
+
+  Name of the SQL schema that contains or will contain the table
+  For postgres if it is None it will default to "public".
+  For MySQL and SQlite the schema should be None since
+  those SQL flavors do not have this system.
+
+* **create\_schema** : **_bool, default False_**
+
+  If True the schema is created if it does not exist
+
+* **create\_table** : **_bool, default True_**
+
+  If True the table is created if it does not exist
+
+* **add\_new\_columns** : **_bool, default False_**
+
+  If True adds columns present in the DataFrame that
+  are not in the SQL table.
+
+* **adapt\_dtype\_of\_empty\_db\_columns** : **_bool, default False_**
+
+  If True looks for columns that have no data in the
+  SQL table but have data in the DataFrame;
+  if those columns have datatypes that do not match
+  (e.g. "TEXT" in the SQL table and "int64" in the DataFrame)
+  then they are altered in the SQL table.
+  Data type conversion must be supported by the SQL flavor!
+  E.g. for Postgres converting from BOOLEAN to TIMESTAMP
+  will not work even if the column is empty.
+
+* **chunksize** : **_int or None, default None_**
+
+  Specify the number of rows in each batch to be written at a time.
+  By default, all rows will be written at once.
+
+* **dtype** : **_None or dict {str:SQL_TYPE}, default None_**
+
+  Similar to pd.to_sql dtype argument.
+  This is especially useful for MySQL where the length of
+  primary keys with text has to be provided (see Examples)
+
+* **yield\_chunks** : **_bool, default False_**
+
+  If True gives back an sqlalchemy object
+  (sqlalchemy.engine.cursor.LegacyCursorResult)
+  at each chunk with which you can for instance count rows.
+
+### Raises
+
+* **_pangres.exceptions.HasNoSchemaSystemException_**
+
+  When `create_schema` is True but the SQL flavor of given
+  engine has no schema system (AFAIK only PostgreSQL has a
+  schema system)
+
+* **_pangres.exceptions.BadColumnNamesException_**
+
+  When column names are incompatible with the SQL driver
+  (e.g. psycopg2 does not accept "(" in a column name)
+
+* **_pangres.exceptions.UnnamedIndexLevelsException_**
+
+  When some of the index levels of the df are not named
+
+* **_pangres.exceptions.DuplicateValuesInIndexException_**
+
+  When any entry in the df's index is duplicated
+
+* **_pangres.exceptions.DuplicateLabelsException_**
+
+  When any name across the df's index/columns appears more than once
+
+* **_pangres.exceptions.MissingIndexLevelInSqlException_**
+
+  When `add_new_columns` is True but one of the columns missing
+  in the SQL table is actually part of the df's index
+
+### Notes
+
 It is recommanded to use this function with big batches of data
 as there is quite the overhead. Setting the arguments create_schema,
 add_new_columns and adapt_dtype_of_empty_db_columns to False should
 drastically reduce the overhead if you do not need such features.
 
-#### Examples
+### Examples
+
 #### 1. Workflow example
 
 ##### 1.1. Creating a SQL table
@@ -238,7 +292,6 @@ print(df.to_markdown())
 | John Travolta | False         | NaT                       |           nan    |
 
 ```python
-
 # upsert in chunks of size `chunksize` and get
 # back the number of rows updated for each chunk
 iterator = upsert(con=engine, df=df, table_name='test_row_count',
@@ -247,5 +300,7 @@ iterator = upsert(con=engine, df=df, table_name='test_row_count',
 for result in iterator:
     print(f'{result.rowcount} row(s) updated')
 ```
+```
 2 row(s) updated
 1 row(s) updated
+```

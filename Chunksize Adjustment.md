@@ -1,11 +1,9 @@
-**<span style="color:purple">pangres.adjust&#95;chunksize</span>_(con: sqlalchemy.engine.interfaces.Connectable, df: pandas.core.frame.DataFrame, chunksize: int)_**
-
+## <span style="color:purple">pangres.adjust\_chunksize</span>_(con: sqlalchemy.engine.interfaces.Connectable, df: pandas.core.frame.DataFrame, chunksize: int)_
 
 Checks if given `chunksize` is appropriate for upserting rows in given database using
 given DataFrame.
 The `chunksize` represents the number of rows you would like to upsert in a chunk when
 using the `pangres.upsert` function.
-
 
 Some databases have limitations on the number of SQL parameters and we need one parameter
 per value for upserting data.
@@ -23,20 +21,33 @@ If you know about more parameter limitations relevant for this library (PostgreS
 or other databases I have not tested with this library that you managed to have working),
 please contact me.
 
-#### Parameters
-* con :  sqlalchemy Engine or Connection
-* df :  DataFrame you would wish to upsert
-* chunksize :  Size of chunks you would wish to use for upserting (represents the number of rows
-	in each chunk)
+### Parameters
 
-#### Raises
-<b><i>TooManyColumnsForUpsertException</i></b>  When a DataFrame has more columns+index levels than the maximum number of allowed SQL variables
-	for a SQL query for given database.
-	In such a case even inserting row by row would not be possible because we would already
-	have too many variables.
-	For more information you can for instance google "SQLITE_MAX_VARIABLE_NUMBER".
+* **con**
 
-#### Examples
+  sqlalchemy Engine or Connection
+
+* **df**
+
+  DataFrame you would wish to upsert
+
+* **chunksize**
+
+  Size of chunks you would wish to use for upserting (represents the number of rows
+  in each chunk)
+
+### Raises
+
+* **_TooManyColumnsForUpsertException_**
+
+  When a DataFrame has more columns+index levels than the maximum number of allowed SQL variables
+  for a SQL query for given database.
+  In such a case even inserting row by row would not be possible because we would already
+  have too many variables.
+  For more information you can for instance google "SQLITE_MAX_VARIABLE_NUMBER".
+
+### Examples
+
 ```python
 from sqlalchemy import create_engine
 
@@ -58,4 +69,6 @@ print(df.to_markdown())
 # we can only upsert in chunks of FLOOR(32766/2) rows maximum which is 16383
 adjust_chunksize(con=engine, df=df, chunksize=100_000)
 ```
+```python
 16383
+```

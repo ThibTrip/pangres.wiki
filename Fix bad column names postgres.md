@@ -1,11 +1,9 @@
-**<span style="color:purple">pangres.fix&#95;psycopg2&#95;bad&#95;cols</span>_(df: pandas.core.frame.DataFrame, replacements: dict = {'%': '', '(': '', ')': ''}) -> pandas.core.frame.DataFrame_**
-
+## <span style="color:purple">pangres.fix\_psycopg2\_bad\_cols</span>_(df: pandas.core.frame.DataFrame, replacements: dict = {'%': '', '(': '', ')': ''}) -> pandas.core.frame.DataFrame_
 
 Replaces '%', '(' and ')' (characters that won't play nicely or even
 at all with psycopg2) in column and index names in a deep copy of df.
 This is a workaround for the unresolved issue
 described here: https://github.com/psycopg/psycopg2/issues/167
-
 
 **IMPORTANT**:
 You will need to apply the same changes in the database as
@@ -13,23 +11,38 @@ well if the SQL table already exists for a given DataFrame.
 Otherwise you will for instance end up with a column
 "total_%" and "total_" in your SQL table.
 
-#### Parameters
-* df : <b><i>pd.DataFrame</i></b> 
-* replacements : <b><i>dict {'%':str, '(':str, ')':str}, default {'%':'', '(':'', ')':''}</i></b>  The keys '%', '(' and ')' are mandatory.
-	There cannot be any extra keys.
+### Parameters
 
-#### Returns
-* new_df : <b><i>pd.DataFrame</i></b> 
+* **df** : **_pd.DataFrame_**
 
-#### Raises
-<b><i>pangres.exceptions.UnnamedIndexLevelsException</i></b>  When you pass a df where not all index levels are named
-<b><i>pangres.exceptions.DuplicateLabelsException</i></b>  When you pass a df with duplicated labels accross index/columns
-	or when after cleaning we end up with duplicated labels
-	e.g. "test(" and "test)" would by default both be renamed to "test"
-<b><i>TypeError</i></b>  When `replacements` is not of the expected type or has wrong keys
-	or has non string values
+* **replacements** : **_dict {'%':str, '(':str, ')':str}, default {'%':'', '(':'', ')':''}_**
 
-#### Examples
+  The keys '%', '(' and ')' are mandatory.
+  There cannot be any extra keys.
+
+### Returns
+
+* **new\_df** : **_pd.DataFrame_**
+
+### Raises
+
+* **_pangres.exceptions.UnnamedIndexLevelsException_**
+
+  When you pass a df where not all index levels are named
+
+* **_pangres.exceptions.DuplicateLabelsException_**
+
+  When you pass a df with duplicated labels accross index/columns
+  or when after cleaning we end up with duplicated labels
+  e.g. "test(" and "test)" would by default both be renamed to "test"
+
+* **_TypeError_**
+
+  When `replacements` is not of the expected type or has wrong keys
+  or has non string values
+
+### Examples
+
 * fix bad col/index names with default replacements (empty string for '(', ')' and '%')
 ```python
 from pangres import fix_psycopg2_bad_cols

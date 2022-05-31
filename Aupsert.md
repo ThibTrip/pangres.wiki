@@ -1,9 +1,7 @@
-**<span style="color:purple">pangres.aupsert</span>_(con, df: pandas.core.frame.DataFrame, table_name: str, if_row_exists: str, schema: Optional[str] = None, create_schema: bool = False, create_table: bool = True, add_new_columns: bool = False, adapt_dtype_of_empty_db_columns: bool = False, chunksize: Optional[int] = None, dtype: Optional[dict] = None, yield_chunks: bool = False)_**
-
+## <span style="color:purple">pangres.aupsert</span>_(con, df: pandas.core.frame.DataFrame, table\_name: str, if\_row\_exists: str, schema: Optional[str] = None, create\_schema: bool = False, create\_table: bool = True, add\_new\_columns: bool = False, adapt\_dtype\_of\_empty\_db\_columns: bool = False, chunksize: Optional[int] = None, dtype: Optional[dict] = None, yield\_chunks: bool = False)_
 
 Asynchronous variant of `pangres.upsert`. Make sure to read its docstring
 before using this function!
-
 
 The parameters of `pangres.aupsert` are the same but parameter `con`
 will require an asynchronous connectable (asynchronous engine or asynchronous connection).
@@ -59,7 +57,8 @@ imagine the following scenario:
 For examples of what kind of race conditions can occur, see this notebook:
 https://github.com/ThibTrip/pangres/blob/master/demos/gotchas_asynchronous_pangres.ipynb
 
-#### Examples
+### Examples
+
 ```python
 import asyncio
 import pandas as pd
@@ -94,12 +93,13 @@ asyncio.run(setup()) # doctest: +SKIP
 # See variable `coroutines` below where we could add several coroutines
 # in order to make queries in parallel!)
 async def execute_upsert():
-    async with engine.connect() as con:
-        await aupsert(con=engine, df=df,
+    async with engine.connect() as connection:
+        await aupsert(con=connection, df=df,
                       table_name='example',
                       if_row_exists='update',
                       # set this to False (other structure related parameters are False by default)
                       create_table=False)
+        await connection.commit()  # !IMPORTANT
 loop = asyncio.get_event_loop() # doctest: +SKIP
 coroutines = [execute_upsert()] # doctest: +SKIP
 tasks = asyncio.gather(*coroutines) # doctest: +SKIP
@@ -107,12 +107,12 @@ loop.run_until_complete(tasks) # doctest: +SKIP
 ```
 
 * alternative to the coroutine above but iterating over results of inserted chunks
-so that we can for instance get the number of updated rows
+  so that we can for instance get the number of updated rows
 ```python
 async def execute_upsert():
-    async with engine.connect() as con:
+    async with engine.connect() as connection:
         # this creates an async generator
-        async_gen = await aupsert(con=engine, df=df,
+        async_gen = await aupsert(con=connection, df=df,
                                   table_name='example',
                                   if_row_exists='update',
                                   yield_chunks=True,  # <--- WE SET THIS TO TRUE for iterating
@@ -120,4 +120,7 @@ async def execute_upsert():
                                   create_table=False)
         async for result in async_gen:
             print(f'{result.rowcount} updated rows')  # print the number of updated rows
+
+        # !IMPORTANT (note that you could also commit between chunks if that makes any sense in your case)
+        await connection.commit()
 ```
